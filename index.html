@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Nochebuena</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #3a2456 0%, #5a3a6e 50%, #4a3060 100%);
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 20px;
+            animation: fall linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(90, 58, 110, 0.7);
+            border: 4px solid #f4c542;
+            border-radius: 20px;
+            padding: 40px 50px;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 90vw;
+        }
+
+        .star {
+            position: absolute;
+            font-size: 25px;
+            color: #f4c542;
+        }
+
+        .star-tl { top: -15px; left: -15px; }
+        .star-tr { top: -15px; right: -15px; }
+        .star-bl { bottom: -15px; left: -15px; }
+        .star-br { bottom: -15px; right: -15px; }
+
+        .tree {
+            position: absolute;
+            font-size: 30px;
+        }
+
+        .tree-left { top: 50%; left: 15px; transform: translateY(-50%); }
+        .tree-right { top: 50%; right: 15px; transform: translateY(-50%); }
+
+        h1 {
+            margin: 0;
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .feliz {
+            color: #f4c542;
+        }
+
+        .nochebuena {
+            color: white;
+            margin-top: -10px;
+        }
+
+        .subtitle {
+            color: #f4c542;
+            font-size: 16px;
+            margin: 20px 0 5px 0;
+            font-weight: bold;
+        }
+
+        .description {
+            color: white;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 30px;
+            background: transparent;
+            border: 3px solid #f4c542;
+            border-radius: 50px;
+            color: #f4c542;
+            font-size: 16px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .download-btn {
+            padding: 10px 25px;
+            background: #f4c542;
+            border: none;
+            border-radius: 50px;
+            color: #3a2456;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(244, 197, 66, 0.3);
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            background: #e5b632;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(244, 197, 66, 0.4);
+        }
+
+        .download-btn:disabled {
+            background: #ccc;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .recording {
+            background: #e53935;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .status {
+            color: white;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <div class="card">
+            <div class="star star-tl">★</div>
+            <div class="star star-tr">★</div>
+            <div class="star star-bl">★</div>
+            <div class="star star-br">★</div>
+            <div class="tree tree-left">🎄</div>
+            <div class="tree tree-right">🎄</div>
+            
+            <h1 class="feliz">FELIZ</h1>
+            <h1 class="nochebuena">NOCHEBUENA</h1>
+            
+            <p class="subtitle">Que la libertad, la familia y la prosperidad</p>
+            <p class="description">iluminen esta noche tan especial</p>
+            
+            <div class="button">¡VIVA LA LIBERTAD CARAJO!</div>
+        </div>
+
+        <div class="controls">
+            <button class="download-btn" id="recordBtn" onclick="toggleRecording()">
+                🎥 Grabar Video (10 seg)
+            </button>
+            <button class="download-btn" onclick="descargarImagen()">
+                📥 Descargar Imagen
+            </button>
+        </div>
+        <div class="status" id="status"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        // Crear copos de nieve
+        for (let i = 0; i < 30; i++) {
+            const snowflake = document.createElement('div');
+            snowflake.className = 'snowflake';
+            snowflake.textContent = '❄';
+            snowflake.style.left = Math.random() * 100 + '%';
+            snowflake.style.animationDuration = (Math.random() * 3 + 5) + 's';
+            snowflake.style.animationDelay = Math.random() * 5 + 's';
+            snowflake.style.fontSize = (Math.random() * 10 + 15) + 'px';
+            document.body.appendChild(snowflake);
+        }
+
+        let mediaRecorder;
+        let recordedChunks = [];
+        let isRecording = false;
+
+        async function toggleRecording() {
+            const btn = document.getElementById('recordBtn');
+            const status = document.getElementById('status');
+
+            if (!isRecording) {
+                try {
+                    // Crear un canvas para capturar
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 1920;
+                    canvas.height = 1080;
+                    const ctx = canvas.getContext('2d');
+
+                    const stream = canvas.captureStream(30); // 30 FPS
+
+                    mediaRecorder = new MediaRecorder(stream, {
+                        mimeType: 'video/webm'
+                    });
+
+                    recordedChunks = [];
+
+                    mediaRecorder.ondataavailable = (e) => {
+                        if (e.data.size > 0) {
+                            recordedChunks.push(e.data);
+                        }
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'feliz-nochebuena.webm';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                        
+                        btn.classList.remove('recording');
+                        btn.textContent = '🎥 Grabar Video (10 seg)';
+                        status.textContent = '¡Video descargado!';
+                        setTimeout(() => status.textContent = '', 3000);
+                        isRecording = false;
+                        clearInterval(captureInterval);
+                    };
+
+                    // Capturar frames
+                    const captureInterval = setInterval(() => {
+                        // Dibujar fondo
+                        const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                        gradient.addColorStop(0, '#3a2456');
+                        gradient.addColorStop(0.5, '#5a3a6e');
+                        gradient.addColorStop(1, '#4a3060');
+                        ctx.fillStyle = gradient;
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                        // Dibujar copos de nieve
+                        const snowflakes = document.querySelectorAll('.snowflake');
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                        ctx.font = '20px Arial';
+                        snowflakes.forEach(sf => {
+                            const rect = sf.getBoundingClientRect();
+                            const x = (rect.left / window.innerWidth) * canvas.width;
+                            const y = (rect.top / window.innerHeight) * canvas.height;
+                            ctx.fillText('❄', x, y);
+                        });
+
+                        // Capturar la tarjeta
+                        html2canvas(document.querySelector('.card'), {
+                            backgroundColor: null,
+                            scale: 1,
+                            logging: false
+                        }).then(cardCanvas => {
+                            const x = (canvas.width - cardCanvas.width) / 2;
+                            const y = (canvas.height - cardCanvas.height) / 2;
+                            ctx.drawImage(cardCanvas, x, y);
+                        });
+                    }, 33); // ~30fps
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    btn.classList.add('recording');
+                    btn.textContent = '⏹️ Detener Grabación';
+                    status.textContent = 'Grabando... Se detendrá en 10 segundos';
+
+                    // Detener automáticamente después de 10 segundos
+                    setTimeout(() => {
+                        if (isRecording) {
+                            mediaRecorder.stop();
+                        }
+                    }, 10000);
+
+                } catch (error) {
+                    console.error('Error al iniciar grabación:', error);
+                    status.textContent = 'Error: ' + error.message;
+                }
+            } else {
+                mediaRecorder.stop();
+            }
+        }
+
+        async function descargarImagen() {
+            const card = document.querySelector('.card');
+            const btn = event.target;
+            
+            btn.disabled = true;
+            btn.textContent = '⏳ Generando...';
+            
+            try {
+                const canvas = await html2canvas(card, {
+                    backgroundColor: null,
+                    scale: 2,
+                    logging: false
+                });
+                
+                const finalCanvas = document.createElement('canvas');
+                const ctx = finalCanvas.getContext('2d');
+                
+                finalCanvas.width = canvas.width;
+                finalCanvas.height = canvas.height;
+                
+                const gradient = ctx.createLinearGradient(0, 0, finalCanvas.width, finalCanvas.height);
+                gradient.addColorStop(0, '#3a2456');
+                gradient.addColorStop(0.5, '#5a3a6e');
+                gradient.addColorStop(1, '#4a3060');
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+                ctx.drawImage(canvas, 0, 0);
+                
+                finalCanvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.download = 'feliz-nochebuena.png';
+                    link.href = url;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                });
+            } catch (error) {
+                console.error('Error al generar la imagen:', error);
+                alert('Hubo un error al generar la imagen.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📥 Descargar Imagen';
+            }
+        }
+    </script>
+</body>
+  </html>
